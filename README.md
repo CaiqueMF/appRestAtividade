@@ -5,61 +5,52 @@ Aplicativo Android simples desenvolvido em **Kotlin** com o objetivo de demonstr
 A ideia do aplicativo é funcionar como uma espécie de **roleta (gacha) de gatos**, onde o usuário pode rolar imagens aleatórias de gatos e favoritar as imagens que mais gostar, criando uma galeria.
 
 
-## Estrutura do Aplicativo
+## Principais Mudanças no Código
+### Substituição do SharedPreferences por SQLite
 
-O aplicativo possui **3 telas principais**:
+Anteriormente, os gatos favoritados eram armazenados utilizando `SharedPreferences`.
 
-### Tela Inicial
-- Permite acessar a roleta de gatos
-- Permite acessar a galeria de favoritos
+foi implementado o uso de **SQLite puro**, através das seguintes classes:
 
-### Tela de Gato Aleatório
-- Exibe uma imagem aleatória obtida via API
-- Botão para rolar novas imagens
-- Botão para favoritar a imagem atual
-
-### Tela de Favoritos
-- Exibe uma lista com os gatos favoritados
-- Os dados referentes aos gatos favoritados é carregado localmente
-
----
-
-## API REST Utilizada
-
-Foi utilizada a **TheCatAPI**, uma API REST pública que fornece imagens aleatórias de gatos em formato JSON.
-
-### Site oficial
-https://thecatapi.com/
-
-### Base URL
-
-https://api.thecatapi.com/
-
-### Rotas utilizadas
-
-#### Buscar imagem aleatória de gato
-
-GET /v1/images/search
+- `SQLiteOpenHelper` para criação e gerenciamento do banco de dados
+- Tabela `favorite_cats` para armazenar os gatos favoritados
+- Operações manuais de SQL (`INSERT`, `SELECT`, `DELETE`)
 
 
-Essa rota retorna uma lista contendo uma ou mais imagens aleatórias de gatos.
 
-##### Exemplo de resposta:
-```json
-[
-  {
-    "id": "ebv",
-    "url": "https://cdn2.thecatapi.com/images/ebv.jpg",
-    "width": 176,
-    "height": 540
-  }
-]
-```
+## Criação de um DAO Manual
 
-### persistencia local
-As imagens de gatos favoritados são armazenadas localmente no dispositivo utilizando SharedPreferences, com os dados em formato JSON.
+Foi criado um DAO (Data Access Object) responsável por:
 
+- Inserir gatos favoritos no banco
+- Listar todos os gatos favoritados
+
+Isso foi feito para evitar usar Room.
+
+
+## Ajustes no Repository
+
+O `CatRepository` passou a utilizar as funções do DAO.
+
+## Uso de Coroutines e Threads de IO
+
+Como o acesso ao SQLite não deve ocorrer na thread principal, todas as operações de leitura e escrita no banco foram movidas para `Dispatchers.IO`.
+
+## Atualização da Tela de Favoritos com StateFlow
+
+A tela de favoritos foi adaptada para utilizar `StateFlow`, isso se deu principalmente por contra da migração do `getFavorites` para fora da thread principal.
+
+## Tecnologias Utilizadas
+
+- Kotlin
+- Android SDK
+- Retrofit (API REST)
+- SQLite (SQLiteOpenHelper)
+- Coroutines
+- StateFlow
+- RecyclerView
+- Glide
 
 ### Vídeo de Demonstração
 
-https://youtube.com/shorts/9zClB_ggjCs
+https://youtube.com/shorts/91__x70INMk

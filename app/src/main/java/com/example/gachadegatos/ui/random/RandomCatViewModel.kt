@@ -8,6 +8,7 @@ import com.example.gachadegatos.repository.CatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 
 class RandomCatViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -23,8 +24,10 @@ class RandomCatViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun favoriteCurrentCat() {
-        _cat.value?.let {
-            repository.addFavorite(it)
+        _cat.value?.let { cat ->
+            viewModelScope.launch(Dispatchers.IO) {
+                repository.addFavorite(cat)
+            }
         }
     }
 }

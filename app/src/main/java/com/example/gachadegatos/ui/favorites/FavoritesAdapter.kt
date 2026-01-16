@@ -1,4 +1,5 @@
 package com.example.gachadegatos.ui.favorites
+
 import com.example.gachadegatos.R
 import android.view.LayoutInflater
 import android.view.View
@@ -9,11 +10,16 @@ import com.bumptech.glide.Glide
 import com.example.gachadegatos.data.model.CatImage
 
 class FavoritesAdapter(
-    private val cats: List<CatImage>
+    private var cats: List<CatImage>
 ) : RecyclerView.Adapter<FavoritesAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val image: ImageView = view.findViewById(R.id.imgFavoriteCat)
+    }
+
+    fun updateList(newCats: List<CatImage>) {
+        cats = newCats
+        notifyDataSetChanged()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
